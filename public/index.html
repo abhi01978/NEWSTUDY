@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <title>LMS Home</title>
+</head>
+<body class="bg-white w-full h-full">
+  <div class="w-full min-h-screen bg-white">
+
+    <!-- Header -->
+   <!-- Header -->
+<header class="flex items-center justify-between p-4 w-full bg-white shadow-md fixed top-0 left-0 right-0 z-20">
+  
+  <!-- Left: Hamburger -->
+  <button id="btn-toggle-sidebar" class="p-2 bg-gray-100 rounded-xl">
+    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
+    </svg>
+  </button>
+
+  <!-- Center: Search Input -->
+  <div class="flex-1 mx-4">
+    <input type="text" placeholder="Search courses, notes..." 
+           class="w-full rounded-full px-4 py-2 text-sm border border-gray-300 focus:outline-none focus:ring-2 focus:ring-yellow-400 focus:border-yellow-400" />
+  </div>
+
+  <!-- Right: Notification Icon -->
+  <button class="relative p-2 bg-gray-100 rounded-xl">
+    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-gray-700" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" 
+            d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6 6 0 10-12 0v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/>
+    </svg>
+    <!-- Optional: Notification badge -->
+    <span class="absolute top-0 right-0 block w-2 h-2 bg-red-500 rounded-full"></span>
+  </button>
+
+</header>
+
+
+<!-- Sidebar -->
+<div id="sidebar" class="fixed top-0 left-0 h-full w-72 bg-white shadow-lg transform -translate-x-full transition-transform duration-300 z-30 overflow-y-auto">
+  
+  <!-- Close button -->
+  <div class="flex justify-end p-4">
+    <button id="btn-close-sidebar" class="p-2 rounded-lg hover:bg-gray-100">
+      ✕
+    </button>
+  </div>
+
+  <!-- Sidebar Content -->
+  <div class="p-4 space-y-4">
+<div class="flex items-center gap-3 p-4">
+  <img id="sidebar-profile-img" 
+       src="https://via.placeholder.com/80"
+       class="w-12 h-12 rounded-full object-cover border" />
+
+  <h3 id="sidebar-username" class="font-semibold text-lg">
+    Loading...
+  </h3>
+</div>
+    
+    <!-- Quick Actions -->
+    <div class="flex flex-col gap-2 mt-4">
+      <button class="flex items-center gap-2 p-3 rounded-lg hover:bg-gray-100 transition">
+        📚 My Courses
+      </button>
+      <button class="flex items-center gap-2 p-3 rounded-lg hover:bg-gray-100 transition">
+        📝 Notes
+      </button>
+      <button class="flex items-center gap-2 p-3 rounded-lg hover:bg-gray-100 transition">
+        🎯 Quizzes
+      </button>
+      <button class="flex items-center gap-2 p-3 rounded-lg hover:bg-gray-100 transition">
+        ⭐ Bookmarks
+      </button>
+    </div>
+
+    <!-- Share / Invite -->
+    <div class="mt-6">
+      <h4 class="font-semibold text-sm mb-2">Share / Invite</h4>
+      <button class="w-full bg-yellow-400 text-white p-3 rounded-lg hover:bg-yellow-500 transition">
+        Invite Friends
+      </button>
+    </div>
+
+    <!-- Login / Signup -->
+    <div class="mt-6 space-y-2">
+      <button class="w-full border border-yellow-400 text-yellow-500 p-3 rounded-lg hover:bg-yellow-50 transition">
+        Login
+      </button>
+      <button class="w-full bg-yellow-400 text-white p-3 rounded-lg hover:bg-yellow-500 transition">
+        Signup
+      </button>
+    </div>
+  </div>
+</div>
+<script>
+document.addEventListener("DOMContentLoaded", async () => {
+  try {
+    const res = await fetch("/api/me");
+    
+    if (!res.ok) return; // User login nahi hai
+    
+    const user = await res.json();
+
+    // Sidebar me username replace
+    document.getElementById("sidebar-username").innerText = user.name;
+
+    // Profile Image replace
+    if (user.profileImage) {
+      document.getElementById("sidebar-profile-img").src = user.profileImage;
+    }
+
+  } catch (err) {
+    console.log("Error loading user:", err);
+  }
+});
+</script>
+
+
+<!-- Overlay for mobile -->
+<div id="sidebar-overlay" class="fixed inset-0 bg-black bg-opacity-30 hidden z-20"></div>
+
+<!-- JS for toggle -->
+<script>
+  const btnToggle = document.getElementById('btn-toggle-sidebar');
+  const btnClose = document.getElementById('btn-close-sidebar');
+  const sidebar = document.getElementById('sidebar');
+  const overlay = document.getElementById('sidebar-overlay');
+
+  const openSidebar = () => {
+    sidebar.classList.remove('-translate-x-full');
+    overlay.classList.remove('hidden');
+  }
+
+  const closeSidebar = () => {
+    sidebar.classList.add('-translate-x-full');
+    overlay.classList.add('hidden');
+  }
+
+  btnToggle.addEventListener('click', openSidebar);
+  btnClose.addEventListener('click', closeSidebar);
+  overlay.addEventListener('click', closeSidebar);
+</script>
+
+    <!-- Search -->
+    <!-- <div class="px-4 mt-2 flex items-center gap-3 w-full py-6">
+      <div class="relative flex-1">
+        <input class="w-full border border-gray-200 rounded-xl py-3 pl-10 pr-3 text-sm" placeholder="Find a course you want to learn" />
+        <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-gray-400 absolute left-3 top-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-4.35-4.35M11 18a7 7 0 100-14 7 7 0 000 14z" />
+        </svg>
+      </div>
+      <button class="w-12 h-12 bg-red-100 rounded-xl flex items-center justify-center">
+        <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6 text-red-500" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
+      </button>
+    </div> -->
+<br><br>
+<section class="w-full relative overflow-hidden mt-4 py-6">
+  <!-- Slides -->
+  <div id="hero-slider" class="relative w-full  md:h-96 lg:h-[400px] rounded-xl overflow-hidden" style="height: 200px;">
+
+    <!-- Slide 1 -->
+    <div class="absolute top-0 left-0 transition-opacity duration-1000 opacity-1 z-10 w-full h-full flex justify-center">
+      <img src="https://png.pngtree.com/thumb_back/fh260/background/20241128/pngtree-e-learning-platform-on-laptop-with-educational-icons-and-bright-colors-image_16693579.jpg" class="w-[calc(100%-8px)] h-full object-cover rounded-xl" />
+      <div class="absolute bottom-4 left-4 text-white">
+        <h3 class="text-xl sm:text-2xl font-bold">AI Doubt Solving</h3>
+        <p class="text-xs sm:text-sm">Instant • Smart</p>
+      </div>
+    </div>
+
+    <!-- Slide 2 -->
+    <div class="absolute top-0 left-0 transition-opacity duration-1000 opacity-0 z-0 w-full h-full flex justify-center">
+      <img src="https://png.pngtree.com/thumb_back/fh260/background/20241028/pngtree-best-platforms-for-digital-education-and-e-learning-background-image_16463657.jpg" class="w-[calc(100%-8px)] h-full object-cover rounded-xl" />
+      <div class="absolute bottom-4 left-4 text-white">
+        <h3 class="text-xl sm:text-2xl font-bold">JEE Prep Notes</h3>
+        <p class="text-xs sm:text-sm">Class 11/12 • Expert</p>
+      </div>
+    </div>
+
+    <!-- Slide 3 -->
+    <div class="absolute top-0 left-0 transition-opacity duration-1000 opacity-0 z-0 w-full h-full flex justify-center">
+      <img src="https://t4.ftcdn.net/jpg/06/86/40/33/360_F_686403332_gFWcmLaUHew486oGYeR7KWgFmqEXHCKw.jpg" class="w-[calc(100%-8px)] h-full object-cover rounded-xl" />
+      <div class="absolute bottom-4 left-4 text-white">
+        <h3 class="text-xl sm:text-2xl font-bold">NEET Shortcut Tricks</h3>
+        <p class="text-xs sm:text-sm">Quick • Easy</p>
+      </div>
+    </div>
+
+    <!-- Slide 4 -->
+    <div class="absolute top-0 left-0 transition-opacity duration-1000 opacity-0 z-0 w-full h-full flex justify-center">
+      <img src="https://png.pngtree.com/thumb_back/fh260/background/20230721/pngtree-e-learning-a-3d-concept-with-books-graduation-cap-and-laptop-image_3717833.jpg" class="w-[calc(100%-8px)] h-full object-cover rounded-xl" />
+      <div class="absolute bottom-4 left-4 text-white">
+        <h3 class="text-xl sm:text-2xl font-bold">Exam Strategy Tips</h3>
+        <p class="text-xs sm:text-sm">Topper • Tricks</p>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<script>
+  const slides = document.querySelectorAll("#hero-slider > div");
+  let current = 0;
+
+  function showSlide(index) {
+    slides.forEach((slide, idx) => {
+      slide.style.opacity = idx === index ? "1" : "0";
+      slide.style.zIndex = idx === index ? "10" : "0";
+    });
+  }
+
+  showSlide(current);
+
+  setInterval(() => {
+    current = (current + 1) % slides.length;
+    showSlide(current);
+  }, 4000);
+</script>
+
+
+    <!-- Categories -->
+    <section class="px-4 mt-5 w-full">
+      <h3 class="font-semibold text-sm">Categories</h3>
+      <div class="flex gap-3 overflow-x-auto py-3 w-full">
+        <span class="px-4 py-2 bg-gray-100 rounded-xl text-sm whitespace-nowrap">AI Doubt Solve</span>
+        <span class="px-4 py-2 bg-gray-100 rounded-xl text-sm whitespace-nowrap">AI Chat</span>
+        <span class="px-4 py-2 bg-gray-100 rounded-xl text-sm whitespace-nowrap">AI Summary</span>
+        <span class="px-4 py-2 bg-gray-100 rounded-xl text-sm whitespace-nowrap">AI Notes</span>
+      </div>
+    </section>
+
+  <!-- Popular -->
+<section class="px-4 mt-4 w-full">
+  <h3 class="font-semibold text-sm mb-3">Popular</h3>
+
+  <!-- Scrollable grid with dynamic max-height -->
+  <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4 overflow-y-auto pr-2"
+       style="max-height: calc(100vh - 180px);">
+       
+    <!-- CARD 1 -->
+    <div class="bg-gray-50 rounded-xl p-3 shadow-sm active:scale-95 transition">
+      <div class="w-full h-24 rounded-lg overflow-hidden flex items-center justify-center bg-white">
+        <img src="https://img.freepik.com/premium-vector/business-question-doubt-problem-solving-ideas-creativity-answer-survive-uncertainty_926199-3684498.jpg" class="max-w-full max-h-full object-contain" />
+      </div>
+      <p class="font-semibold text-sm mt-2">AI Doubt Solve</p>
+      <p class="text-xs text-gray-400">Instant • AI</p>
+    </div>
+
+    <!-- CARD 2 -->
+   <a href="./AiChat.html"> <div class="bg-gray-50 rounded-xl p-3 shadow-sm active:scale-95 transition">
+      <div class="w-full h-24 rounded-lg overflow-hidden flex items-center justify-center bg-white">
+        <img src="https://media.istockphoto.com/id/1482901838/vector/3d-artificial-intelligence-digital-brain-neural-network-ai-servers-and-robots-technology.jpg?s=612x612&w=0&k=20&c=Shb9zTKQCpPkTzFvhFr8eGuGdYyHRGXI2mmrvuahkqM=" class="max-w-full max-h-full object-contain" />
+      </div>
+      <p class="font-semibold text-sm mt-2">AI Chat</p>
+      <p class="text-xs text-gray-400">24/7 • Smart</p>
+    </div></a>
+
+    <!-- CARD 3 -->
+   <a href="./summery.html"> <div class="bg-gray-50 rounded-xl p-3 shadow-sm active:scale-95 transition">
+      <div class="w-full h-24 rounded-lg overflow-hidden flex items-center justify-center bg-white">
+        <img src="https://s.smallpdf.com/static/cms/f/102628/600x520/9200cbdbfe/ai-summarizer-1.svg" class="max-w-full max-h-full object-contain" />
+      </div>
+      <p class="font-semibold text-sm mt-2">AI Summary</p>
+      <p class="text-xs text-gray-400">Auto • Fast</p>
+    </div></a>
+
+    <!-- CARD 4 -->
+   <a href="./notes.html"> <div class="bg-gray-50 rounded-xl p-3 shadow-sm active:scale-95 transition">
+      <div class="w-full h-24 rounded-lg overflow-hidden flex items-center justify-center bg-white">
+        <img src="https://play-lh.googleusercontent.com/IhBllULQlU8pDSudvwxQIiM_Dq5GhjXFH-J7UU4b9fxP9AKaC0Zy-XHe7XflfrRmijA" class="max-w-full max-h-full object-contain" />
+      </div>
+      <p class="font-semibold text-sm mt-2">AI Notes</p>
+      <p class="text-xs text-gray-400">Smart • Auto</p>
+    </div></a>
+
+  </div>
+</section>
+
+<br><br><br><br>
+
+    <!-- Bottom Nav (Fixed) -->
+<!-- Bottom Nav (Fixed) -->
+<nav class="fixed bottom-0 left-0 w-full border-t bg-white flex justify-around items-center py-3 text-xs text-gray-500">
+  
+  <!-- Home -->
+  <button class="flex flex-col items-center">
+    <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6 mb-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10"/>
+    </svg>
+    Home
+  </button>
+
+  <!-- Tools -->
+  <button class="flex flex-col items-center">
+    <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6 mb-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 7h18M3 12h18M3 17h18"/>
+    </svg>
+    Tools
+  </button>
+
+  <!-- Center Start Button -->
+<a href="./scan.html">  <button class="flex items-center justify-center w-14 h-14 bg-red-500 text-white rounded-full -mt-7 shadow-lg text-3xl font-bold">
+    +
+  </button></a>
+
+  <!-- Saved -->
+  <button class="flex flex-col items-center">
+    <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6 mb-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
+    </svg>
+    Saved
+  </button>
+
+  <!-- Profile -->
+  <button class="flex flex-col items-center">
+    <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6 mb-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5.121 17.804A4 4 0 017 17h10a4 4 0 011.879.804M12 14a4 4 0 100-8 4 4 0 000 8z"/>
+    </svg>
+    Profile
+  </button>
+
+</nav>
+
+  </div>
+</body>
+</html>
